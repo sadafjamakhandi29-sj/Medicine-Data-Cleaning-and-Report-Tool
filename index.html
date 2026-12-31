@@ -2,68 +2,52 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medicine Reminder and Expiry Alert</title>
+<title>Medicine Reminder and Expiry Alert - Data Cleaning and Report Tool</title>
 <style>
 body{font-family:Arial;padding:20px;background:#f4f6fb}
-.box{background:white;padding:20px;border-radius:12px;max-width:750px;margin:15px auto}
-input,textarea{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
-textarea{height:150px;font-family:monospace}
-button{background:green;color:white;border:0;padding:13px 20px;border-radius:9px;font-size:17px;margin-top:8px}
+.box{background:white;padding:20px;border-radius:12px;max-width:750px;margin:auto}
+textarea{width:100%;height:170px;padding:12px;font-family:monospace;font-size:15px;box-sizing:border-box}
+button{background:green;color:white;border:0;padding:13px 20px;border-radius:9px;font-size:17px;margin-top:10px}
 pre{background:#eee;padding:15px;white-space:pre-wrap}
-.red{color:red;font-weight:bold}
 </style>
 </head>
 <body>
-
 <div class="box">
-<h1>💊 Medicine Reminder and Expiry Alert</h1>
-<input id="name" placeholder="Medicine name, example Crocin">
-<input id="time" type="time">
-<input id="expiry" type="date">
-<button onclick="addMedicine()">Add Medicine</button>
-<pre id="list">Medicine yaha dikhegi</pre>
-</div>
+<h1>🧹 Medicine Reminder and Expiry Alert</h1>
+<h2>Data Cleaning and Report Tool</h2>
+<p>Paste messy medicine reminder and expiry CSV data:</p>
 
-<div class="box">
-<h1>🧹 Medicine Data Cleaning & Report Tool</h1>
-<p>Paste Messy CSV:</p>
-<textarea id="csv">name,price,expiry
-crocin,Rs. 20,2026-06-10
-CROCIN,20,2026-06-10
-dolo,,2025-12-01
-paracetamol,Rs. 30,2026-01-20</textarea>
+<textarea id="csv">name,reminder_time,price,expiry
+crocin,09:00,Rs. 20,2026-06-10
+CROCIN,09:00,20,2026-06-10
+dolo,14:00,,2025-12-01
+paracetamol,21:00,Rs. 30,2026-01-20</textarea>
+
 <button onclick="clean()">Clean Data</button>
+
 <h2>Cleaned Report:</h2>
 <pre id="out">Press Clean Data</pre>
 </div>
 
 <script>
-let medicines=[];
-function addMedicine(){
-  const name=document.getElementById('name').value;
-  const time=document.getElementById('time').value;
-  const expiry=document.getElementById('expiry').value;
-  if(!name||!time||!expiry){alert('Sab bharo');return;}
-  const today=new Date().toISOString().slice(0,10);
-  const alertText=expiry<today?'❌ EXPIRED ALERT':'✅ Safe';
-  medicines.push(name+' | Reminder: '+time+' | Expiry: '+expiry+' | '+alertText);
-  document.getElementById('list').textContent=medicines.join('\n');
-}
 function clean(){
   const lines=document.getElementById('csv').value.trim().split(/\r?\n/);
   const seen=new Set(), result=[lines[0]];
-  let duplicate=0,missing=0,expired=0;
+  let duplicate=0, missing=0, expired=0;
+
   for(let i=1;i<lines.length;i++){
-    let [name,price,expiry]=lines[i].split(',').map(x=>(x||'').trim());
+    let [name,time,price,expiry]=lines[i].split(',').map(x=>(x||'').trim());
     name=name.toLowerCase();
     price=price.replace(/Rs\.?/i,'').trim();
     if(!price){missing++;price='0';}
-    const row=name+','+price+','+expiry;
+
+    const row=name+','+time+','+price+','+expiry;
     if(seen.has(row)){duplicate++;continue;}
     seen.add(row);
     if(expiry<'2026-01-01')expired++;
     result.push(row);
   }
+
   document.getElementById('out').textContent=result.join('\n')+
   '\n\n--- Report ---\nTotal clean rows: '+(result.length-1)+
   '\nDuplicates removed: '+duplicate+
